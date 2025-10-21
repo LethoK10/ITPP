@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Place Order — CoffeeOrderApp</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f1ee;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      background: #6b4226;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 600px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #6b4226;
+      text-align: center;
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #6b4226;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+
+    input:focus, select:focus {
+      border-color: #6b4226;
+      outline: none;
+      box-shadow: 0 0 5px rgba(107, 66, 38, 0.3);
+    }
+
+    button {
+      background: #6b4226;
+      color: #fff;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: #8b5a2b;
+      transform: scale(1.02);
+    }
+
+    p.price {
+      font-size: 18px;
+      color: #333;
+      text-align: center;
+      margin: 8px 0 20px;
+    }
+
+    a.back {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #6b4226;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a.back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Delivery Details</h1></header>
+  <div class="container">
+    <div id="coffee-details"></div>
+    <form id="order-form">
+      <label for="address">Delivery Address</label>
+      <input type="text" id="address" required minlength="5" placeholder="e.g. 123 Main Street">
+
+      <label for="date">Delivery Date</label>
+      <input type="date" id="date" required>
+
+      <label for="payment">Payment Method</label>
+      <select id="payment" required>
+        <option value="">-- Select Payment Method --</option>
+        <option value="Card">Credit/Debit Card</option>
+        <option value="PayPal">PayPal</option>
+        <option value="GooglePay">Google Pay</option>
+      </select>
+
+      <button type="submit">Proceed to Payment</button>
+    </form>
+    <a href="index.html" class="back">← Back to Menu</a>
+  </div>
+
+  <script>
+    const coffees = [
+      { id: 1, name: "Espresso", price: 25 },
+      { id: 2, name: "Cappuccino", price: 30 },
+      { id: 3, name: "Latte", price: 28 },
+      { id: 4, name: "Mocha", price: 35 },
+      { id: 5, name: "Americano", price: 26 }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const coffee = coffees.find(c => c.id == params.get('id'));
+    const coffeeDetails = document.getElementById('coffee-details');
+    const form = document.getElementById('order-form');
+
+    if (!coffee) {
+      coffeeDetails.innerHTML = `
+        <p>No coffee selected.</p>
+        <a href="index.html" class="back">Return to menu</a>
+      `;
+      form.style.display = "none";
+    } else {
+      coffeeDetails.innerHTML = `
+        <h2>${coffee.name}</h2>
+        <p class="price">Price: <strong>R${coffee.price}</strong></p>
+      `;
+    }
+
+    // Autofill today's date
+    document.getElementById('date').valueAsDate = new Date();
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const address = document.getElementById('address').value.trim();
+      const date = document.getElementById('date').value;
+      const payment = document.getElementById('payment').value;
+
+      if (!address || !date || !payment) {
+        alert("Please fill in all delivery details before proceeding!");
+        return;
+      }
+
+      const order = {
+        coffee: coffee.name,
+        price: coffee.price,
+        address,
+        date,
+        payment
+      };
+
+      localStorage.setItem('order', JSON.stringify(order));
+      window.location.href = 'payment.html';
+    });
+  </script>
+</body>
+</html>
+
+
+
